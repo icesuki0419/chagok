@@ -10,7 +10,7 @@ https://icesuki0419.github.io/chagok/?demo
 - 시뮬레이션 버튼으로 큐브 면과 폰 상태를 바꿔 볼 수 있어요 (1초 = 1분)
 
 ## 글꼴
-- 한글: Paperlogy (SIL Open Font License, `fonts/OFL.txt`)
-- 숫자: Pretendard (cdnjs)
+- 한글 : Paperlogy (SIL Open Font License, `fonts/OFL.txt`)
+- 숫자 : Pretendard (cdnjs)
 
 시간과 기록은 예시 데이터입니다.
