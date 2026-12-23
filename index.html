@@ -71,7 +71,7 @@ main{padding:32px 40px;display:flex;flex-direction:column;gap:24px;min-height:10
 </style>
 <div class="hd">
   <div><h1>오늘의 공부</h1><p id="today"></p></div>
-  <div class="mode"><button class="conn" id="conn">차곡 기기 연결</button><span>공부 모드</span><span class="tag">V1</span><button class="sw" id="mode" role="switch" aria-checked="true" aria-label="공부 모드"></button></div>
+  <div class="mode"><button class="conn" id="demo" style="background:#ECE8FA;color:#5A49D6">시연 모드 꺼짐</button><button class="conn" id="conn">차곡 기기 연결</button><span>공부 모드</span><span class="tag">V1</span><button class="sw" id="mode" role="switch" aria-checked="true" aria-label="공부 모드"></button></div>
 </div>
 
 <style>
@@ -209,20 +209,24 @@ $('phone').addEventListener('click',()=>{st.down=!st.down;if(!st.down&&st.mode&&
 $('mode').addEventListener('click',()=>{st.mode=!st.mode;render()});
 setInterval(()=>{if(true){return}const s=S[st.face];if(st.mode&&st.down&&s.c){st.sec+=60;st.min[s.k]++;const total=Object.values(st.min).reduce((a,b)=>a+b,0);if(Math.floor(total/30)>st.order.length){st.order.push(s.k);tower()}}render()},1000);
 
-let live=false,lastDown=true;
+let live=false,lastDown=true,DEMO=new URLSearchParams(location.search).has('demo'),lastRaw=null;
+function demoBtn(){const b=$('demo');b.textContent=DEMO?'● 시연 모드 · 1초 = 1분':'시연 모드 꺼짐';b.style.background=DEMO?'#F5B83D':'#ECE8FA';b.style.color=DEMO?'#1B1830':'#5A49D6';}
+$('demo').addEventListener('click',()=>{DEMO=!DEMO;demoBtn();if(lastRaw)applyLine(lastRaw,true);});
+demoBtn();
 const KO=['국어','수학','영어','과학','역사'];
-function applyLine(line){
+function applyLine(line,replay){
   const p=line.trim().split(',');
   if(p[0]!=='D'||p.length<9)return;
-  const face=+p[1],down=p[2]==='1',mode=p[3]==='1',secs=p.slice(4,9).map(Number);
+  lastRaw=line;const K=DEMO?60:1;const face=+p[1],down=p[2]==='1',mode=p[3]==='1',secs=p.slice(4,9).map(v=>Number(v)*K);
   
-  if(lastDown&&!down&&mode&&face!==5){st.lifts++;const t=$('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1600)}
+  if(!replay&&lastDown&&!down&&mode&&face!==5){st.lifts++;const t=$('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1600)}
   lastDown=down;
   const changed=face!==st.face;
   st.face=face;st.down=down;st.mode=mode;
   KO.forEach((k,i)=>st.min[k]=Math.floor(secs[i]/60));st.secs=secs;
   st.sec=secs.reduce((a,b)=>a+b,0);
   const blocks=Math.floor(st.sec/1800);
+  if(st.order.length>blocks){st.order=st.order.slice(0,blocks);drawn=Math.min(drawn,blocks);}
   while(st.order.length<blocks){st.order.push(KO[face<5?face:1]);}
   if(changed)faces();
   tower();render();
